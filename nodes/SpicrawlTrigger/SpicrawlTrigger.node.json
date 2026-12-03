@@ -1,0 +1,28 @@
+{
+	"node": "n8n-nodes-spicrawl.spicrawlTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development", "Data & Storage", "Utility"],
+	"alias": [
+		"spicrawl",
+		"webhook",
+		"batch",
+		"monitor",
+		"page change",
+		"change detection",
+		"scrape finished",
+		"website changed"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/OfficialSpicrawl/n8n-nodes-spicrawl#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/OfficialSpicrawl/n8n-nodes-spicrawl#readme"
+			}
+		]
+	}
+}

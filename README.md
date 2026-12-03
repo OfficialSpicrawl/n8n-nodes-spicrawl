@@ -52,14 +52,28 @@ On self-hosted n8n you can instead install the package by name. As the instance 
 
 ## Operations
 
-The **Spicrawl** node has two operations.
+The **Spicrawl** node groups its operations by **Resource**. Workflows built with earlier versions have no Resource and keep working: it defaults to **Page**.
 
-| Operation | What it does |
-|---|---|
-| **Scrape URL** | Fetches one page and returns it as markdown, HTML, text, a PDF (binary) or a JSON envelope. Can also extract fields with CSS selectors, return page metadata and links, and capture a screenshot (binary). |
-| **Batch Scrape** | Submits a list of URLs as one job, waits for it to finish, then returns one output item per URL. Takes the URLs from a text list or from the input items. |
+| Resource | Operation | What it does |
+|---|---|---|
+| **Page** | **Scrape URL** | Fetches one page and returns it as markdown, HTML, text, a PDF (binary) or a JSON envelope. Can also extract fields with CSS selectors, return page metadata and links, and capture a screenshot (binary). |
+| **Page** | **Batch Scrape** | Submits a list of URLs as one job, waits for it to finish, then returns one output item per URL. Takes the URLs from a text list or from the input items. |
+| **Job** | **Search** | Searches Spicrawl's index of open job postings and returns one output item per posting. Every filter of `POST /v1/jobs/search` is an option (title, companies, region, workplace, platforms, seniority, skills, salary, posted within, and more). **Return All** follows `next_cursor` until the results end; otherwise **Limit** (1 to 50) applies. Costs 2 credits per request, plus 5 per posting with contacts when Find Contacts is on. |
+| **Brand** | **Get** | Reads a site's name, logos, icons, colors, fonts, images, videos and social links. Choose the sections in **Include**, or leave it empty for all. Costs 8 credits. |
+| **Monitor** | **Create**, **Get**, **Get Many**, **Update**, **Delete**, **Check Now**, **Get Changes** | Watch a page or a whole site for changes. Get Changes returns one item per confirmed change, newest first. Update with Enabled on turns a disabled monitor back on. |
+| **Webhook** | **Create**, **Get Many**, **Delete**, **Send Test** | Manage webhook endpoints. Create returns the signing secret once, in its output: store it. |
 
-The node is marked as usable as a tool, so an **AI Agent** node can call both operations.
+The node is marked as usable as a tool, so an **AI Agent** node can call every operation. Job Search and Brand Get are the useful ones for an agent.
+
+### Spicrawl Trigger
+
+The **Spicrawl Trigger** node starts a workflow from a Spicrawl webhook. When you activate the workflow it registers an endpoint with `POST /v1/webhooks` for the events you choose (**Batch Completed**, **Batch Failed**, **Monitor Changed**, **Monitor Failed**), and removes it again when you deactivate it. The endpoint ID and signing secret are kept in the node's static data.
+
+- Every delivery's `X-Spicrawl-Signature` is checked against the stored secret (HMAC-SHA256 over `<t>.<raw body>`, with a 300-second tolerance). A delivery that fails the check gets a `401` and starts nothing.
+- `ping` deliveries (from Webhook > Send Test) are acknowledged and do not start the workflow.
+- The workflow receives the event envelope (`id`, `type`, `created`, `data`). A repeated delivery id, which is a retry of one event, is dropped.
+- **Monitor ID** (optional) points that monitor at the new endpoint when the workflow is activated. The events must include Monitor Changed or Monitor Failed.
+- The API key needs the `webhooks` scope (and `monitors` for Monitor ID). n8n must be reachable from the internet over HTTPS, since the API accepts `https://` URLs only.
 
 ### Rendering tiers
 
@@ -121,7 +135,7 @@ You need a Spicrawl account and an API key.
 
 1. Sign in at [app.spicrawl.com](https://app.spicrawl.com) and open **API Keys**.
 2. Create a key. Live keys start with `spicrawl_live_` and spend credits. Test keys start with `spicrawl_test_`.
-3. Give the key the `scrape` scope for Scrape URL and the `batch` scope for Batch Scrape.
+3. Give the key the `scrape` scope for Scrape URL, Job Search and Brand, the `batch` scope for Batch Scrape, the `monitors` scope for Monitor operations and the `webhooks` scope for Webhook operations and the Spicrawl Trigger.
 4. In n8n, create a **Spicrawl API** credential and paste the key into **API Key**.
 
 n8n tests the credential by listing your recent requests, which works with any valid key. See [Authentication](https://docs.spicrawl.com/authentication).
@@ -333,6 +347,7 @@ Developed against n8n 2.x with `n8n-workflow` 2.42 (`n8nNodesApiVersion` 1). The
 
 See [CHANGELOG.md](CHANGELOG.md).
 
+- **Unreleased**: Job, Brand, Monitor and Webhook resources, and the Spicrawl Trigger node.
 - **0.1.2**: Documentation and package metadata for discoverability. No code change.
 - **0.1.1**: Source moved to its own repository, with the package at the repository root. No code change.
 - **0.1.0**: Scrape URL and Batch Scrape.

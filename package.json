@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-spicrawl",
-	"version": "0.1.3",
+	"version": "0.2.0",
 	"description": "Spicrawl n8n node for web scraping and data extraction: scrape any website to Markdown, HTML or JSON. Use intelligent data extraction, manage sessions for logged-in content, batch scrape at scale, access global data with residential proxies, and enrich automation workflows.",
 	"license": "MIT",
 	"homepage": "https://github.com/OfficialSpicrawl/n8n-nodes-spicrawl#readme",
@@ -43,7 +43,7 @@
 		"dev": "n8n-node dev",
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
-		"test": "node test/smoke.cjs",
+		"test": "node test/smoke.cjs && node --test test/spicrawl.test.cjs test/trigger.test.cjs",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
 	},
@@ -57,7 +57,8 @@
 			"dist/credentials/SpicrawlApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/Spicrawl/Spicrawl.node.js"
+			"dist/nodes/Spicrawl/Spicrawl.node.js",
+			"dist/nodes/SpicrawlTrigger/SpicrawlTrigger.node.js"
 		]
 	},
 	"devDependencies": {

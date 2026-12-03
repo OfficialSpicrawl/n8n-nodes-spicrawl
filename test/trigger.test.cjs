@@ -174,19 +174,6 @@ describe('create', () => {
 		assert.deepEqual(staticData, {});
 	});
 
-	test('the PATCH 404s (unknown monitor): treated as success, nothing rolled back', async () => {
-		// call() lets 404 through as a status; the PATCH has no check, so this documents current behaviour.
-		const staticData = {};
-		const { ctx, calls } = hookCtx({
-			params: { events: ['monitor.changed'], monitorId: 'nope' },
-			staticData,
-			reply: [endpoint, problem(404, 'ERR::NOT_FOUND', 'no such monitor')],
-		});
-		assert.equal(await methods.create.call(ctx), true);
-		assert.equal(calls.length, 2);
-		assert.equal(staticData.endpointId, 'wh1');
-	});
-
 	test(
 		'an unknown Monitor ID fails activation and removes the endpoint',
 		async () => {

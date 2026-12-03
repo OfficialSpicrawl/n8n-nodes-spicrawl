@@ -35,13 +35,13 @@ const returnAll = (resource: string, ...operation: string[]): INodeProperties =>
 	description: 'Whether to return all results or only up to a given limit',
 });
 
-const limit = (resource: string, max: number, def: number, ...operation: string[]): INodeProperties => ({
+const limit = (resource: string, max: number, ...operation: string[]): INodeProperties => ({
 	displayName: 'Limit',
 	name: 'limit',
 	type: 'number',
 	typeOptions: { minValue: 1, maxValue: max },
 	displayOptions: { show: { ...on(resource, ...operation).show, returnAll: [false] } },
-	default: def,
+	default: 50,
 	description: 'Max number of results to return',
 });
 
@@ -167,7 +167,7 @@ export const resourceProperties: INodeProperties[] = [
 			{
 				name: 'Get',
 				value: 'get',
-				action: "Get a site's brand assets",
+				action: 'Get the brand assets of a site',
 				description: "Read a site's name, logos, icons, colors, fonts, images, videos and social links",
 			},
 		],
@@ -206,7 +206,7 @@ export const resourceProperties: INodeProperties[] = [
 
 	// ---------- Job: Search ----------
 	returnAll('job', 'search'),
-	limit('job', 50, 25, 'search'),
+	limit('job', 50, 'search'),
 	{
 		displayName: 'Options',
 		name: 'jobOptions',
@@ -216,29 +216,27 @@ export const resourceProperties: INodeProperties[] = [
 		default: {},
 		description: 'Without a title, at least one filter is required',
 		options: [
-			{
-				displayName: 'Title',
-				name: 'title',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. "ui designer" -intern',
-				description: 'Web-search syntax: words are ANDed, "quoted phrase", -exclude. Up to 200 characters.',
-			},
 			csv('Companies', 'companies', 'Comma-separated company names'),
-			{ displayName: 'Posting ID', name: 'postingId', type: 'string', default: '', description: 'Look up one posting by its ID' },
-			{ displayName: 'Posted Within', name: 'postedWithin', type: 'string', default: '', placeholder: 'e.g. 24h or 7d', description: '1h to 72h, or 1d to 30d' },
-			{ displayName: 'First Seen Within', name: 'firstSeenWithin', type: 'string', default: '', placeholder: 'e.g. 24h or 7d', description: 'When Spicrawl first saw the posting: 1h to 72h, or 1d to 30d' },
-			{ displayName: 'Region', name: 'region', type: 'string', default: '', description: 'Country name or code, or a city. Up to 100 characters.' },
 			{ displayName: 'Country', name: 'country', type: 'string', default: '', placeholder: 'e.g. US', description: 'ISO 3166-1 alpha-2 country code' },
-			multi('Workplace', 'workplace', ['remote', 'hybrid', 'onsite'], 'Remote or work-from-home is Remote'),
-			{ displayName: 'Visa Sponsorship', name: 'visaSponsorship', type: 'boolean', default: true, description: 'Whether to return only postings that sponsor a visa' },
-			multi('Platforms', 'platforms', ['greenhouse', 'lever', 'ashby', 'yc', 'wellfound', 'techtree', 'reddit', 'workable', 'smartrecruiters', 'recruitee', 'breezy', 'pinpoint', 'personio', 'workday'], 'Job boards to search'),
-			multi('Seniority', 'seniority', ['intern', 'entry', 'mid', 'senior', 'lead', 'executive'], 'Seniority levels'),
 			multi('Employment Type', 'employmentType', ['full_time', 'part_time', 'contract', 'internship', 'temporary'], 'Employment types'),
-			csv('Skills', 'skills', 'Comma-separated; a posting must match all of them'),
+			{
+				displayName: 'Find Contacts',
+				name: 'findContacts',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to look up people to contact (5 extra credits per posting that gets contacts). Returns at most 10 postings per request.',
+			},
+			{ displayName: 'First Seen Within', name: 'firstSeenWithin', type: 'string', default: '', placeholder: 'e.g. 24h or 7d', description: 'When Spicrawl first saw the posting: 1h to 72h, or 1d to 30d' },
+			{ displayName: 'Include Description', name: 'includeDescription', type: 'boolean', default: false, description: 'Whether to include each posting\'s full description' },
 			{ displayName: 'Language', name: 'language', type: 'string', default: '', placeholder: 'e.g. en', description: 'ISO 639-1 language code' },
-			{ displayName: 'Salary Min (Yearly)', name: 'salaryMin', type: 'number', typeOptions: { minValue: 0, maxValue: 10000000 }, default: 0, description: 'Minimum yearly salary' },
+			multi('Platforms', 'platforms', ['greenhouse', 'lever', 'ashby', 'yc', 'wellfound', 'techtree', 'reddit', 'workable', 'smartrecruiters', 'recruitee', 'breezy', 'pinpoint', 'personio', 'workday'], 'Job boards to search'),
+			{ displayName: 'Posted Within', name: 'postedWithin', type: 'string', default: '', placeholder: 'e.g. 24h or 7d', description: '1h to 72h, or 1d to 30d' },
+			{ displayName: 'Posting ID', name: 'postingId', type: 'string', default: '', description: 'Look up one posting by its ID' },
+			{ displayName: 'Region', name: 'region', type: 'string', default: '', description: 'Country name or code, or a city. Up to 100 characters.' },
 			{ displayName: 'Salary Currency', name: 'salaryCurrency', type: 'string', default: '', placeholder: 'e.g. USD', description: 'ISO 4217 currency code. Only used with Salary Min.' },
+			{ displayName: 'Salary Min (Yearly)', name: 'salaryMin', type: 'number', typeOptions: { minValue: 0, maxValue: 10000000 }, default: 0, description: 'Minimum yearly salary' },
+			multi('Seniority', 'seniority', ['intern', 'entry', 'mid', 'senior', 'lead', 'executive'], 'Seniority levels'),
+			csv('Skills', 'skills', 'Comma-separated; a posting must match all of them'),
 			{
 				displayName: 'Status',
 				name: 'status',
@@ -250,14 +248,16 @@ export const resourceProperties: INodeProperties[] = [
 				],
 				default: 'open',
 			},
-			{ displayName: 'Include Description', name: 'includeDescription', type: 'boolean', default: false, description: 'Whether to include each posting\'s full description' },
 			{
-				displayName: 'Find Contacts',
-				name: 'findContacts',
-				type: 'boolean',
-				default: false,
-				description: 'Whether to look up people to contact (5 extra credits per posting that gets contacts). Returns at most 10 postings per request.',
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. "ui designer" -intern',
+				description: 'Web-search syntax: words are ANDed, "quoted phrase", -exclude. Up to 200 characters.',
 			},
+			{ displayName: 'Visa Sponsorship', name: 'visaSponsorship', type: 'boolean', default: true, description: 'Whether to return only postings that sponsor a visa' },
+			multi('Workplace', 'workplace', ['remote', 'hybrid', 'onsite'], 'Remote or work-from-home is Remote'),
 		],
 	},
 
@@ -332,7 +332,7 @@ export const resourceProperties: INodeProperties[] = [
 		options: monitorFields(true),
 	},
 	returnAll('monitor', 'getAll', 'changes'),
-	limit('monitor', 100, 20, 'getAll', 'changes'),
+	limit('monitor', 100, 'getAll', 'changes'),
 	{
 		displayName: 'Options',
 		name: 'changeOptions',

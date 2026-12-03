@@ -19,7 +19,7 @@ interface ApiResponse {
 
 // ---------- helpers ----------
 
-const toText = (body: string | Buffer): string =>
+export const toText = (body: string | Buffer): string =>
 	typeof body === 'string' ? body : Buffer.from(body).toString('utf8');
 
 const header = (res: ApiResponse, name: string): string | undefined => {
@@ -33,7 +33,7 @@ const num = (v: string | undefined): number | undefined =>
 const without = (o: IDataObject, ...keys: string[]): IDataObject =>
 	Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
-const pick = (o: IDataObject, keys: string[]): IDataObject =>
+export const pick = (o: IDataObject, keys: string[]): IDataObject =>
 	Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
 
 function problemError(ctx: IExecuteFunctions, res: ApiResponse, itemIndex: number): NodeApiError {
@@ -68,10 +68,10 @@ export function toNodeError(ctx: IExecuteFunctions, error: unknown, itemIndex: n
 		: new NodeOperationError(ctx.getNode(), error as Error, { itemIndex });
 }
 
-async function api(
+export async function api(
 	ctx: IExecuteFunctions,
 	itemIndex: number,
-	method: 'GET' | 'POST',
+	method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
 	path: string,
 	opts: { body?: IDataObject; qs?: IDataObject; binary?: boolean } = {},
 ): Promise<ApiResponse> {

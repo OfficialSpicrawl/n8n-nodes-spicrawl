@@ -1,7 +1,9 @@
 import type { INodeProperties } from 'n8n-workflow';
 
-const scrapeOnly = { show: { operation: ['scrape'] } };
-const batchOnly = { show: { operation: ['batch'] } };
+import { resourceProperties } from './resourceProperties';
+
+const scrapeOnly = { show: { resource: ['page'], operation: ['scrape'] } };
+const batchOnly = { show: { resource: ['page'], operation: ['batch'] } };
 
 // Options shared by Scrape URL and Batch Scrape (same API field, same meaning).
 const blockResources: INodeProperties = {
@@ -103,11 +105,28 @@ const waitFor: INodeProperties = {
 };
 
 export const properties: INodeProperties[] = [
+	// Added after v1 shipped. Its default, Page, is what every older workflow already does, so the
+	// workflows saved without a `resource` keep running unchanged on the same node version.
+	{
+		displayName: 'Resource',
+		name: 'resource',
+		type: 'options',
+		noDataExpression: true,
+		default: 'page',
+		options: [
+			{ name: 'Brand', value: 'brand' },
+			{ name: 'Job', value: 'job' },
+			{ name: 'Monitor', value: 'monitor' },
+			{ name: 'Page', value: 'page' },
+			{ name: 'Webhook', value: 'webhook' },
+		],
+	},
 	{
 		displayName: 'Operation',
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
+		displayOptions: { show: { resource: ['page'] } },
 		default: 'scrape',
 		options: [
 			{
@@ -305,7 +324,7 @@ export const properties: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. https://example.com/products/1\nhttps://example.com/products/2',
 		description: 'The pages to scrape, one URL per line. Up to 10,000.',
-		displayOptions: { show: { operation: ['batch'], urlSource: ['list'] } },
+		displayOptions: { show: { resource: ['page'], operation: ['batch'], urlSource: ['list'] } },
 	},
 	{
 		displayName: 'URL',
@@ -314,7 +333,7 @@ export const properties: INodeProperties[] = [
 		required: true,
 		default: '={{ $json.url }}',
 		description: 'The URL to scrape for each input item',
-		displayOptions: { show: { operation: ['batch'], urlSource: ['items'] } },
+		displayOptions: { show: { resource: ['page'], operation: ['batch'], urlSource: ['items'] } },
 	},
 	{
 		displayName: 'Response Format',
@@ -434,7 +453,9 @@ export const properties: INodeProperties[] = [
 		displayName: 'Simplify',
 		name: 'simplify',
 		type: 'boolean',
+		displayOptions: { show: { resource: ['page'] } },
 		default: true,
 		description: 'Whether to return a simplified version of the response instead of the raw data',
 	},
+	...resourceProperties,
 ];

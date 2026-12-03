@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- New **Resource** parameter on the Spicrawl node. It defaults to **Page**, which holds Scrape URL and Batch Scrape unchanged, so existing workflows keep working with no edit.
+- New resources: **Job** (Search), **Brand** (Get), **Monitor** (Create, Get, Get Many, Update, Delete, Check Now, Get Changes) and **Webhook** (Create, Get Many, Delete, Send Test). All are usable as AI Agent tools.
+- New **Spicrawl Trigger** node: registers a webhook endpoint when the workflow is activated, verifies `X-Spicrawl-Signature`, ignores `ping`, drops repeated deliveries, and can attach a monitor to the endpoint.
+
 ## 0.1.3
 
 - Node codex file: `node` is now the fully-qualified node identifier `n8n-nodes-spicrawl.spicrawl` (`<package>.<node name>`), as n8n's verification review requires. It was the bare package name. No code change.

@@ -186,26 +186,26 @@ export const properties: INodeProperties[] = [
 		displayName: 'Rendering',
 		name: 'rendering',
 		type: 'options',
-		default: 'fetch',
+		default: 'auto',
 		description:
-			'How the page is loaded. Screenshots and PDFs always use the browser tier, which costs more.',
+			'How the page is loaded. Auto is the default and works for most pages. Screenshots and PDFs always use the browser tier, which costs more.',
 		displayOptions: scrapeOnly,
 		options: [
 			{
 				name: 'Auto',
 				value: 'auto',
 				description:
-					'Try fetch first and escalate to JavaScript only if needed. You pay only for the tier that worked.',
+					'Default. Starts with a plain fetch, then JavaScript rendering, then a full browser, moving up only when the page was blocked or empty. You pay only for the tier that worked (1 credit for fetch or JavaScript, 2 for a full browser).',
 			},
 			{
 				name: 'Fetch',
 				value: 'fetch',
-				description: 'Plain HTTP request with no JavaScript. The fastest and cheapest tier.',
+				description: 'Always a plain HTTP request with no JavaScript and no escalation (1 credit)',
 			},
 			{
 				name: 'JavaScript',
 				value: 'js',
-				description: 'Run the live page JavaScript before capture, for client-rendered pages',
+				description: 'Always render the page with JavaScript (3 credits). Auto already does this when a page needs it.',
 			},
 		],
 	},

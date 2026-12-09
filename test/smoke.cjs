@@ -274,7 +274,7 @@ const server = http.createServer((req, res) => {
 		base,
 		log,
 	);
-	assert.deepStrictEqual(log[0].body, { url: 'https://example.com', response_format: 'markdown' });
+	assert.deepStrictEqual(log[0].body, { url: 'https://example.com', response_format: 'markdown', js_render: false });
 	assert.strictEqual(it.json.content, '# Example\nbody');
 	assert.strictEqual(it.json.status, 200);
 	assert.strictEqual(it.json.credits, 1);

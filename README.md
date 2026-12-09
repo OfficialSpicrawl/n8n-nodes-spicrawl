@@ -82,10 +82,10 @@ Every page is loaded by the cheapest tier that can do what you asked for.
 | Tier | Choose it with | Use it for |
 |---|---|---|
 | `fetch` | Rendering: Fetch | Always a plain HTTP request, no JavaScript and no escalation. |
-| `js` | Rendering: JavaScript | Always render with JavaScript (3 credits). Auto already does this when a page needs it. Wait For Selector, Wait After Load and Block Resources need JavaScript or Auto. |
+| `js` | Rendering: JavaScript | Always render with JavaScript (1 credit). Use it when a page loads part of its content with scripts or you set a wait selector. Wait For Selector, Wait After Load and Block Resources need JavaScript or Auto. |
 | `browser` | Chosen for you | Screenshots and PDFs, or Auto when a page needs a full browser. Costs the most. |
 
-**Rendering: Auto** (Scrape URL only, the default) starts with `fetch`, then `js`, then `browser`, moving up only when the previous step was blocked or empty. You pay for the tier that worked: 1 credit for fetch or JavaScript, 2 for a full browser. Batch Scrape defaults to Fetch. See [Credits](https://docs.spicrawl.com/credits) for current prices. A request that fails costs nothing.
+**Rendering: Auto** (Scrape URL only, the default) starts with `fetch` and escalates to `js`, then `browser`, only if the page is blocked or empty. A page that returns some content but builds the rest with scripts stays on `fetch`; choose JavaScript for it. You pay for the tier that worked: 1 credit for fetch or JavaScript, 2 for a full browser. Batch Scrape defaults to Fetch. See [Credits](https://docs.spicrawl.com/credits) for current prices. A request that fails costs nothing.
 
 ### Scrape URL parameters
 
@@ -299,7 +299,7 @@ Add a Spicrawl node to an **AI Agent** node's tools. The agent fills in the URL 
 
 ### Can it scrape JavaScript-rendered websites?
 
-Yes, with no setup. **Rendering** defaults to **Auto**, which starts with a plain fetch and moves to JavaScript rendering, then a full browser, only if the page needs it, and you pay for the tier that worked. Set it to **JavaScript** to always render, and add **Wait For Selector** or **Wait After Load (Ms)** when content appears late. Forcing JavaScript costs 3 credits, so leave Auto on unless you need it. Some protected sites refuse automated requests; the **Proxy URL** option sends the request through your own proxy. Always check `status` in the output, because a blocked page is still a successful node run.
+Yes, with no setup. **Rendering** defaults to **Auto**, which starts with a plain fetch and escalates to JavaScript rendering, then a full browser, only if the page is blocked or empty. If a page returns some content but loads the rest with scripts, set it to **JavaScript** to always render (1 credit), and add **Wait For Selector** or **Wait After Load (Ms)** when content appears late. Some protected sites refuse automated requests; the **Proxy URL** option sends the request through your own proxy. Always check `status` in the output, because a blocked page is still a successful node run.
 
 ### Can I use it as an AI Agent tool?
 
@@ -307,7 +307,7 @@ Yes. The node is marked as usable as a tool, so an **AI Agent** node can call bo
 
 ### Is there a free tier?
 
-Yes. Every Spicrawl organization gets 1,000 free credits per month. Auto charges 1 credit for a fetch or JavaScript render and 2 for a full browser, so a month covers up to 1,000 typical pages. Forcing JavaScript costs 3 credits. A request that fails costs nothing. See [Credits](https://docs.spicrawl.com/credits) for the current price list.
+Yes. Every Spicrawl organization gets 1,000 free credits per month. Auto charges 1 credit for a fetch or JavaScript render and 2 for a full browser, so a month covers up to 1,000 typical pages. A request that fails costs nothing. See [Credits](https://docs.spicrawl.com/credits) for the current price list.
 
 ### How do I extract specific fields from a page?
 

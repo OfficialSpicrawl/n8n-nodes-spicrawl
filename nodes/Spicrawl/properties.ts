@@ -195,7 +195,7 @@ export const properties: INodeProperties[] = [
 				name: 'Auto',
 				value: 'auto',
 				description:
-					'Default. Starts with a plain fetch, then JavaScript rendering, then a full browser, moving up only when the page was blocked or empty. You pay only for the tier that worked (1 credit for fetch or JavaScript, 2 for a full browser).',
+					'Default. Starts with a plain fetch and escalates to JavaScript rendering, then a full browser, only if the page is blocked or empty. You pay for the tier that worked (1 credit for fetch or JavaScript, 2 for a full browser).',
 			},
 			{
 				name: 'Fetch',
@@ -205,7 +205,7 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'JavaScript',
 				value: 'js',
-				description: 'Always render the page with JavaScript (3 credits). Auto already does this when a page needs it.',
+				description: 'Always render the page with JavaScript (1 credit). Use it when a page loads part of its content with scripts, or when you set a wait selector.',
 			},
 		],
 	},

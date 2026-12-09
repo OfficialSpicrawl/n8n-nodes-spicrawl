@@ -131,6 +131,8 @@ export async function scrapeUrl(ctx: IExecuteFunctions, i: number): Promise<INod
 	const o = ctx.getNodeParameter('options', i) as IDataObject;
 
 	const body: IDataObject = { url, response_format: format, ...commonBody(o, rendering) };
+	// Scrape defaults to Auto; Fetch must say so, since no engine option now means Auto.
+	if (rendering === 'fetch') body.js_render = false;
 	if (o.bypassCache) body.cache = false;
 	if (o.cacheTtl) body.cache_ttl = o.cacheTtl;
 	if (o.autoparse) body.autoparse = true;

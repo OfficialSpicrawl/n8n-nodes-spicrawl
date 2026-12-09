@@ -99,7 +99,7 @@ describe('v1 workflows without `resource`', () => {
 			method: 'POST',
 			url: `${API}/v1/scrape`,
 			headers: { 'Content-Type': 'application/json' },
-			body: { url: 'https://example.com', response_format: 'markdown' },
+			body: { url: 'https://example.com', response_format: 'markdown', js_render: false },
 			qs: undefined,
 			encoding: 'text',
 			returnFullResponse: true,

@@ -2,7 +2,7 @@
 
 [![smithery badge](https://smithery.ai/badge/spicrawl/web-scraper)](https://smithery.ai/servers/spicrawl/web-scraper)
 
-**How do I scrape a website in n8n?** Install the community node `n8n-nodes-spicrawl`, add the **Spicrawl** node to a workflow, paste a [Spicrawl](https://spicrawl.com) API key into its credential, enter the page URL and run the node. It returns the page as Markdown, HTML, text, a PDF or JSON. Set **Rendering** to JavaScript or Auto for pages built by JavaScript, add **Extract Fields (JSON)** to pull named fields out with CSS selectors, or use **Batch Scrape** to scrape a list of URLs as one job. An **AI Agent** node can call it as a tool. The full guide is at [docs.spicrawl.com/agents/n8n](https://docs.spicrawl.com/agents/n8n).
+**How do I scrape a website in n8n?** Install the community node `n8n-nodes-spicrawl`, add the **Spicrawl** node to a workflow, paste a [Spicrawl](https://spicrawl.com) API key into its credential, enter the page URL and run the node. It returns the page as Markdown, HTML, text, a PDF or JSON. Pages built by JavaScript work with no setup, because **Rendering** defaults to Auto. Add **Extract Fields (JSON)** to pull named fields out with CSS selectors, or use **Batch Scrape** to scrape a list of URLs as one job. An **AI Agent** node can call it as a tool. The full guide is at [docs.spicrawl.com/agents/n8n](https://docs.spicrawl.com/agents/n8n).
 
 This is an n8n community node. It lets you use [Spicrawl](https://spicrawl.com) in your n8n workflows.
 
@@ -81,11 +81,11 @@ Every page is loaded by the cheapest tier that can do what you asked for.
 
 | Tier | Choose it with | Use it for |
 |---|---|---|
-| `fetch` | Rendering: Fetch (default) | Static pages and server-rendered HTML. Plain HTTP, no JavaScript. |
-| `js` | Rendering: JavaScript | Pages whose content is built by JavaScript. Needed for Wait For Selector, Wait After Load and Block Resources. |
-| `browser` | Chosen for you | Screenshots and PDFs. Costs the most. |
+| `fetch` | Rendering: Fetch | Always a plain HTTP request, no JavaScript and no escalation. |
+| `js` | Rendering: JavaScript | Always render with JavaScript (1 credit). Use it when a page loads part of its content with scripts or you set a wait selector. Wait For Selector, Wait After Load and Block Resources need JavaScript or Auto. |
+| `browser` | Chosen for you | Screenshots and PDFs, or Auto when a page needs a full browser. Costs the most. |
 
-**Rendering: Auto** (Scrape URL only) starts with `fetch` and escalates to `js` only if the page needs it. You pay for the tier that worked. See [Credits](https://docs.spicrawl.com/credits) for current prices. A request that fails costs nothing.
+**Rendering: Auto** (Scrape URL only, the default) starts with `fetch` and escalates to `js`, then `browser`, only if the page is blocked or empty. A page that returns some content but builds the rest with scripts stays on `fetch`; choose JavaScript for it. You pay for the tier that worked: 1 credit for fetch or JavaScript, 2 for a full browser. Batch Scrape defaults to Fetch. See [Credits](https://docs.spicrawl.com/credits) for current prices. A request that fails costs nothing.
 
 ### Scrape URL parameters
 
@@ -93,7 +93,7 @@ Every page is loaded by the cheapest tier that can do what you asked for.
 |---|---|---|
 | URL | `url` | Required. `http://` or `https://`. |
 | Response Format | `response_format` | Markdown (default), HTML, Text, JSON Envelope, PDF. |
-| Rendering | `js_render`, `mode` | Fetch, JavaScript or Auto. |
+| Rendering | `js_render`, `mode` | Auto (default), Fetch (`js_render: false`) or JavaScript (`js_render: true`). |
 | Simplify | | On by default. Returns the 10 most useful fields. Turn it off for the complete response. |
 
 Options:
@@ -226,7 +226,7 @@ Import an example with **Workflow menu > Import from URL or clipboard**. Select 
 
 ### Extract product fields from a JavaScript page
 
-Set Rendering to JavaScript, then add the options Wait For Selector (`.price`) and Extract Fields (JSON):
+Leave Rendering on Auto (or set JavaScript), then add the options Wait For Selector (`.price`) and Extract Fields (JSON):
 
 ```json
 {
@@ -299,7 +299,7 @@ Add a Spicrawl node to an **AI Agent** node's tools. The agent fills in the URL 
 
 ### Can it scrape JavaScript-rendered websites?
 
-Yes. Set **Rendering** to **JavaScript** to render the page before it is returned, and add **Wait For Selector** or **Wait After Load (Ms)** when content appears late. **Auto** starts with a plain fetch and moves to JavaScript rendering only if the page needs it, and you pay for the tier that worked. A plain fetch costs 1 credit and JavaScript rendering costs 3, so use Fetch for server-rendered pages. Some protected sites refuse automated requests; the **Proxy URL** option sends the request through your own proxy. Always check `status` in the output, because a blocked page is still a successful node run.
+Yes, with no setup. **Rendering** defaults to **Auto**, which starts with a plain fetch and escalates to JavaScript rendering, then a full browser, only if the page is blocked or empty. If a page returns some content but loads the rest with scripts, set it to **JavaScript** to always render (1 credit), and add **Wait For Selector** or **Wait After Load (Ms)** when content appears late. Some protected sites refuse automated requests; the **Proxy URL** option sends the request through your own proxy. Always check `status` in the output, because a blocked page is still a successful node run.
 
 ### Can I use it as an AI Agent tool?
 
@@ -307,11 +307,11 @@ Yes. The node is marked as usable as a tool, so an **AI Agent** node can call bo
 
 ### Is there a free tier?
 
-Yes. Every Spicrawl organization gets 1,000 free credits per month. A plain fetch costs 1 credit and JavaScript rendering costs 3, so a month covers up to 1,000 plain pages or 333 JavaScript-rendered pages. A request that fails costs nothing. See [Credits](https://docs.spicrawl.com/credits) for the current price list.
+Yes. Every Spicrawl organization gets 1,000 free credits per month. Auto charges 1 credit for a fetch or JavaScript render and 2 for a full browser, so a month covers up to 1,000 typical pages. A request that fails costs nothing. See [Credits](https://docs.spicrawl.com/credits) for the current price list.
 
 ### How do I extract specific fields from a page?
 
-Add the option **Extract Fields (JSON)** to Scrape URL and give it a map of field name to CSS selector, for example `{"title": "h1", "price": ".price"}`. The values come back under `data`, and `empty_fields` lists every selector that matched nothing, which is the first sign a site changed its markup. Extraction costs no extra credits. For pages built by JavaScript, set Rendering to JavaScript and add **Wait For Selector**. See [Extract product fields from a JavaScript page](#extract-product-fields-from-a-javascript-page).
+Add the option **Extract Fields (JSON)** to Scrape URL and give it a map of field name to CSS selector, for example `{"title": "h1", "price": ".price"}`. The values come back under `data`, and `empty_fields` lists every selector that matched nothing, which is the first sign a site changed its markup. Extraction costs no extra credits. For pages built by JavaScript, leave Rendering on Auto (or set JavaScript) and add **Wait For Selector**. See [Extract product fields from a JavaScript page](#extract-product-fields-from-a-javascript-page).
 
 ### How is this different from the HTTP Request node?
 

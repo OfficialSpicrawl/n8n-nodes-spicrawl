@@ -1,6 +1,7 @@
 # n8n-nodes-spicrawl: web scraping node for n8n
 
-[![smithery badge](https://smithery.ai/badge/spicrawl/web-scraper)](https://smithery.ai/servers/spicrawl/web-scraper)
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-spicrawl.svg)](https://www.npmjs.com/package/n8n-nodes-spicrawl)
+[![npm downloads](https://img.shields.io/npm/dm/n8n-nodes-spicrawl.svg)](https://www.npmjs.com/package/n8n-nodes-spicrawl)
 
 **How do I scrape a website in n8n?** Install the community node `n8n-nodes-spicrawl`, add the **Spicrawl** node to a workflow, paste a [Spicrawl](https://spicrawl.com) API key into its credential, enter the page URL and run the node. It returns the page as Markdown, HTML, text, a PDF or JSON. Pages built by JavaScript work with no setup, because **Rendering** defaults to Auto. Add **Extract Fields (JSON)** to pull named fields out with CSS selectors, or use **Batch Scrape** to scrape a list of URLs as one job. An **AI Agent** node can call it as a tool. The full guide is at [docs.spicrawl.com/agents/n8n](https://docs.spicrawl.com/agents/n8n).
 
